@@ -3,10 +3,12 @@ package com.bankcore.account.service;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bankcore.account.entity.AccountEntity;
+import com.bankcore.account.messaging.TransferCompletedEvent;
 import com.bankcore.account.model.Account;
 import com.bankcore.account.repository.AccountRepository;
 
@@ -14,9 +16,12 @@ import com.bankcore.account.repository.AccountRepository;
 public class AccountService {
 
     private final AccountRepository accountRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public AccountService(AccountRepository accountRepository) {
+    public AccountService(AccountRepository accountRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.accountRepository = accountRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public Account createAccount(String iban, String currency) {
@@ -93,6 +98,13 @@ public class AccountService {
 
         sender.setBalance(senderAccount.getBalance());
         receiver.setBalance(receiverAccount.getBalance());
+
+        eventPublisher.publishEvent(
+                new TransferCompletedEvent(
+                        UUID.randomUUID(),
+                        fromId,
+                        toId,
+                        amount));
     }
 
     private AccountEntity findAccountEntity(UUID accountId) {
