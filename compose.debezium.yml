@@ -1,0 +1,24 @@
+services:
+  debezium:
+    image: quay.io/debezium/server:3.3
+    container_name: bankcore-debezium
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD gerekli}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD gerekli}
+    volumes:
+      - type: bind
+        source: ./debezium/conf/application.properties
+        target: /debezium/config/application.properties
+        read_only: true
+        bind:
+          create_host_path: false
+      - debezium_data:/debezium/data
+    networks:
+      - bankcore-network
+
+networks:
+  bankcore-network:
+    external: true
+
+volumes:
+  debezium_data:
