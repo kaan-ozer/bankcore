@@ -15,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.bankcore.account.entity.AccountEntity;
+import com.bankcore.account.messaging.OutboxEventWriter;
 import com.bankcore.account.model.Account;
 import com.bankcore.account.repository.AccountRepository;
 
@@ -25,7 +26,7 @@ public class AccountServiceTest {
                 AccountRepository repository = mock(AccountRepository.class);
                 AccountService accountService = new AccountService(
                                 repository,
-                                mock(ApplicationEventPublisher.class));
+                                mock(OutboxEventWriter.class));
 
                 Account account = accountService.createAccount(
                                 "TR123456789012345678901234",

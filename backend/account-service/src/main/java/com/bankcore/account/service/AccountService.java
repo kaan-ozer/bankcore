@@ -11,17 +11,18 @@ import com.bankcore.account.entity.AccountEntity;
 import com.bankcore.account.messaging.TransferCompletedEvent;
 import com.bankcore.account.model.Account;
 import com.bankcore.account.repository.AccountRepository;
+import com.bankcore.account.messaging.OutboxEventWriter;
 
 @Service
 public class AccountService {
 
     private final AccountRepository accountRepository;
-    private final ApplicationEventPublisher eventPublisher;
+    private final OutboxEventWriter outboxEventWriter;
 
     public AccountService(AccountRepository accountRepository,
-            ApplicationEventPublisher eventPublisher) {
+            OutboxEventWriter outboxEventWriter) {
         this.accountRepository = accountRepository;
-        this.eventPublisher = eventPublisher;
+        this.outboxEventWriter = outboxEventWriter;
     }
 
     public Account createAccount(String iban, String currency) {
@@ -99,7 +100,7 @@ public class AccountService {
         sender.setBalance(senderAccount.getBalance());
         receiver.setBalance(receiverAccount.getBalance());
 
-        eventPublisher.publishEvent(
+        outboxEventWriter.save(
                 new TransferCompletedEvent(
                         UUID.randomUUID(),
                         fromId,
